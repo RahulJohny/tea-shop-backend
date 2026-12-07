@@ -6,16 +6,26 @@ const path = require('path');
 require('dotenv').config({
     path: path.join(__dirname, '.env')
 });
-
 const app = express();
 
 app.use(cors({
     origin: [
         'http://localhost:4200',
-        'http://192.168.1.10:4200'
+        process.env.FRONTEND_URL
+    ].filter(Boolean),
+
+    methods: [
+        'GET',
+        'POST',
+        'PUT',
+        'DELETE',
+        'OPTIONS'
     ],
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization']
+
+    allowedHeaders: [
+        'Content-Type',
+        'Authorization'
+    ]
 }));
 
 app.use(express.json());
@@ -48,12 +58,28 @@ app.use(
     express.static(path.join(__dirname, 'uploads'))
 );
 
+app.get('/health', (req, res) => {
+    res.status(200).json({
+        status: 'success',
+        message: 'Tea Shop Backend is running'
+    });
+});
+
+
 const PORT = process.env.PORT || 5000;
 
 // app.listen(PORT, () => {
 //     console.log(`Server running on port ${PORT}`);
 // });
 
-app.listen(5000, '0.0.0.0', () => {
-    console.log('Server running on port 5000');
+
+// app.listen(5000, '0.0.0.0', () => {
+//     console.log('Server running on port 5000');
+// });
+
+
+// const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Server running on port ${PORT}`);
 });
