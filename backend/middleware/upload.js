@@ -1,35 +1,3 @@
-
-const multer = require('multer');
-const path = require('path');
-const fs = require('fs');
-const crypto = require('crypto');
-
-const uploadPath = path.join(__dirname, '../uploads');
-
-fs.mkdirSync(uploadPath, { recursive: true });
-
-const extensions = {
-    'image/jpeg': '.jpg',
-    'image/png': '.png',
-    'image/webp': '.webp'
-};
-
-const storage = multer.diskStorage({
-
-    destination: (req, file, cb) => {
-        cb(null, uploadPath);
-    },
-
-    filename: (req, file, cb) => {
-        const fileName =
-            crypto.randomUUID() +
-            extensions[file.mimetype];
-
-        cb(null, fileName);
-    }
-
-});
-
 const multer = require('multer');
 
 const upload = multer({
@@ -40,6 +8,7 @@ const upload = multer({
     },
 
     fileFilter: (req, file, cb) => {
+
         const allowedTypes = [
             'image/jpeg',
             'image/png',
@@ -53,7 +22,5 @@ const upload = multer({
         }
     }
 });
-
-// module.exports = upload;
 
 module.exports = upload;
