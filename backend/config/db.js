@@ -33,21 +33,27 @@ const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({
     host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
+    port: Number(process.env.DB_PORT),
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
 
-    ssl: process.env.DB_CA
-        ? {
-            ca: process.env.DB_CA.replace(/\\n/g, '\n'),
-            rejectUnauthorized: true
-          }
-        : undefined,
+    ssl: process.env.DB_CA ? {
+        ca: process.env.DB_CA.replace(/\\n/g, '\n'),
+        rejectUnauthorized: true
+    } : undefined,
 
     waitForConnections: true,
     connectionLimit: 5,
     queueLimit: 0
 });
+
+pool.query('SELECT DATABASE() AS db')
+    .then(([rows]) => {
+        console.log('Database connected:', rows[0].db);
+    })
+    .catch(error => {
+        console.error('Database connection failed:', error.code, error.message);
+    });
 
 module.exports = pool;
