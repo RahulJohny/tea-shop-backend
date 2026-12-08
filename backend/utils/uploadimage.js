@@ -4,12 +4,6 @@ const uploadImage = (buffer) => {
 
     return new Promise((resolve, reject) => {
 
-        console.log('Cloudinary Upload Config:', {
-            cloudName: !!cloudinary.config().cloud_name,
-            apiKey: !!cloudinary.config().api_key,
-            apiSecret: !!cloudinary.config().api_secret
-        });
-
         const stream = cloudinary.uploader.upload_stream(
             {
                 folder: 'tea-shop/products',
@@ -18,7 +12,7 @@ const uploadImage = (buffer) => {
             (error, result) => {
 
                 if (error) {
-                    console.error('Cloudinary Error:', error);
+                    console.error('Cloudinary Upload Error:', error);
                     return reject(error);
                 }
 
