@@ -1,7 +1,7 @@
 const cloudinary = require('cloudinary').v2;
 
 require('dotenv').config({
-    path: require('path').join(__dirname, '../.env')
+    path: require('path').join(__dirname, '.env')
 });
 
 const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
