@@ -1,12 +1,38 @@
 const router = require('express').Router();
 const db = require('../config/db');
 const auth = require('../middleware/auth');
-const upload = require('../middleware/upload');
-const uploadImage = require('../utils/uploadimage');
-// const upload = require('../utils/uploadimage');
+// const fs = require('fs');
+// const uploadImage = require('../utils/uploadImage');
+const uploadImage = require('../utils/uploadImage');
+// const upload = require('../middleware/upload'); // REMOVE
+
+const multer = require('multer');
+
+const upload = multer({
+    storage: multer.memoryStorage(),
+
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
+
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
+
+        if (allowedTypes.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error('Invalid image format'));
+        }
+    }
+});
+
+console.log('Multer single type:', typeof upload.single);
+
 const fs = require('fs');
-// router.get('/', async (req, res) => { const [rows] = await db.query('SELECT p.*,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.is_available=1 AND c.is_active=1'); res.json(rows); });
-router.get('/admin', auth, async (req, res) => { const [rows] = await db.query('SELECT * FROM products'); res.json(rows); });
 
 router.get('/category/:categoryId', async (req, res) => {
     try {
@@ -46,7 +72,6 @@ router.put(
     upload.single('image'),
     async (req, res) => {
         try {
-
             const productId = req.params.id;
 
             if (!req.file || !req.file.buffer) {
@@ -55,32 +80,48 @@ router.put(
                 });
             }
 
-            const result = await uploadImage(req.file.buffer);
+            const [products] = await db.query(
+                'SELECT id FROM products WHERE id = ?',
+                [productId]
+            );
+
+            if (!products.length) {
+                return res.status(404).json({
+                    message: 'Product not found'
+                });
+            }
+
+            const result = await uploadImage(
+                req.file.buffer,
+                'tea-shop/products'
+            );
 
             const imageUrl = result.secure_url;
 
-            const [updateResult] = await db.query(
+            if (!imageUrl) {
+                throw new Error('Cloudinary URL missing');
+            }
+
+            await db.query(
                 `UPDATE products
                  SET image_url = ?
                  WHERE id = ?`,
                 [imageUrl, productId]
             );
 
-            if (updateResult.affectedRows === 0) {
-                return res.status(404).json({
-                    message: 'Product not found'
-                });
-            }
-
             return res.json({
                 message: 'Image uploaded successfully',
-                product_id: productId,
+                product_id: Number(productId),
                 image_url: imageUrl
             });
 
         } catch (error) {
 
-            console.error('Image Upload Error:', error);
+            console.error('Cloudinary Upload Error:', {
+                message: error.message,
+                code: error.http_code || error.code,
+                name: error.name
+            });
 
             return res.status(500).json({
                 message: 'Image upload failed'
@@ -89,8 +130,24 @@ router.put(
     }
 );
 router.get('/admin', auth, async (req, res) => {
-    const [rows] = await db.query('SELECT * FROM products');
-    res.json(rows);
+    try {
+        const [rows] = await db.query(`
+            SELECT p.*, c.name AS category_name
+            FROM products p
+            LEFT JOIN categories c
+                ON p.category_id = c.id
+            ORDER BY p.id ASC
+        `);
+
+        res.json(rows);
+
+    } catch (error) {
+        console.error('Admin Product Error:', error);
+
+        res.status(500).json({
+            message: 'Unable to fetch products'
+        });
+    }
 });
 router.put('/:id/name', auth, async (req, res) => {
 

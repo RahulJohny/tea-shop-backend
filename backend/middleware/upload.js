@@ -10,11 +10,11 @@ const upload = multer({
     fileFilter: (req, file, cb) => {
 
         const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
-
+    'image/jpeg',
+    'image/jpg',
+    'image/png',
+    'image/webp'
+];
         if (allowedTypes.includes(file.mimetype)) {
             cb(null, true);
         } else {
@@ -22,3 +22,5 @@ const upload = multer({
         }
     }
 });
+
+module.exports = upload;
