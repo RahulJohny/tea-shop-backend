@@ -55,17 +55,7 @@ router.put(
                 });
             }
 
-            const [products] = await db.query(
-                'SELECT id FROM products WHERE id = ?',
-                [productId]
-            );
-
-            if (!products.length) {
-                return res.status(404).json({
-                    message: 'Product not found'
-                });
-            }
-
+            // Upload to Cloudinary
             const result = await uploadImage(
                 req.file.buffer,
                 'tea-shop/products'
@@ -73,21 +63,33 @@ router.put(
 
             const imageUrl = result.secure_url;
 
-            await db.query(
+            // Update database
+            const [updateResult] = await db.query(
                 `UPDATE products
                  SET image_url = ?
                  WHERE id = ?`,
                 [imageUrl, productId]
             );
 
+            if (updateResult.affectedRows === 0) {
+                return res.status(404).json({
+                    message: 'Product not found'
+                });
+            }
+
             res.json({
                 message: 'Image uploaded successfully',
-                product_id: Number(productId),
+                product_id: productId,
                 image_url: imageUrl
             });
 
         } catch (error) {
-            console.error('Image Upload Error:', error);
+
+            console.error('Cloudinary Upload Error:', {
+                message: error.message,
+                code: error.http_code || error.code,
+                name: error.name
+            });
 
             res.status(500).json({
                 message: 'Image upload failed'
