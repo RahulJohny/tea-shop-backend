@@ -56,32 +56,21 @@ router.put(
             }
 
             // Upload to Cloudinary
-            const result = await uploadImage(
-                req.file.buffer,
-                'tea-shop/products'
-            );
+         const result = await uploadImage(req.file.buffer);
+// const imageUrl = result.secure_url;
+const imageUrl = `/uploads/${req.file.filename}`;
 
-            const imageUrl = result.secure_url;
+console.log('Cloudinary Image URL:', imageUrl);
 
-            // Update database
-            const [updateResult] = await db.query(
-                `UPDATE products
-                 SET image_url = ?
-                 WHERE id = ?`,
-                [imageUrl, productId]
-            );
+await db.query(
+    'UPDATE products SET image_url = ? WHERE id = ?',
+    [imageUrl, req.params.id]
+);
 
-            if (updateResult.affectedRows === 0) {
-                return res.status(404).json({
-                    message: 'Product not found'
-                });
-            }
-
-            res.json({
-                message: 'Image uploaded successfully',
-                product_id: productId,
-                image_url: imageUrl
-            });
+res.status(200).json({
+    message: 'Image uploaded successfully',
+    image_url: imageUrl
+});
 
         } catch (error) {
 
