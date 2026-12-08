@@ -1,25 +1,30 @@
-const multer = require('multer');
+const cloudinary = require('../config/cloudinary');
 
-const upload = multer({
-    storage: multer.memoryStorage(),
+const uploadImage = (buffer, folder = 'tea-shop/products') => {
 
-    limits: {
-        fileSize: 5 * 1024 * 1024
-    },
+    return new Promise((resolve, reject) => {
 
-    fileFilter: (req, file, cb) => {
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
+        const stream = cloudinary.uploader.upload_stream(
+            {
+                folder: folder,
+                resource_type: 'image'
+            },
+            (error, result) => {
 
-        if (allowedTypes.includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(new Error('Invalid image format'));
-        }
-    }
-});
+                if (error) {
+                    console.error('Cloudinary Error:', error);
+                    return reject(error);
+                }
 
-module.exports = upload;
+                console.log('Upload Success:', result.secure_url);
+
+                resolve(result);
+            }
+        );
+
+        stream.on('error', reject);
+        stream.end(buffer);
+    });
+};
+
+module.exports = uploadImage;

@@ -68,8 +68,10 @@ router.put(
                 });
             }
 
-            const result = await uploadImage(req.file.buffer);
-
+            const result = await uploadImage(
+    req.file.buffer,
+    'tea-shop/products'
+);
 const imageUrl = result.secure_url;
 
 
