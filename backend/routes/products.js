@@ -4,31 +4,8 @@ const auth = require('../middleware/auth');
 // const fs = require('fs');
 // const uploadImage = require('../utils/uploadImage');
 const uploadImage = require('../utils/uploadImage');
-// const upload = require('../middleware/upload'); // REMOVE
+const upload = require('../middleware/upload'); // REMOVE
 
-const multer = require('multer');
-
-const upload = multer({
-    storage: multer.memoryStorage(),
-
-    limits: {
-        fileSize: 5 * 1024 * 1024
-    },
-
-    fileFilter: (req, file, cb) => {
-        const allowedTypes = [
-            'image/jpeg',
-            'image/png',
-            'image/webp'
-        ];
-
-        if (allowedTypes.includes(file.mimetype)) {
-            cb(null, true);
-        } else {
-            cb(new Error('Invalid image format'));
-        }
-    }
-});
 
 console.log('Multer single type:', typeof upload.single);
 
@@ -91,12 +68,10 @@ router.put(
                 });
             }
 
-            const result = await uploadImage(
-                req.file.buffer,
-                'tea-shop/products'
-            );
+            const result = await uploadImage(req.file.buffer);
 
-            const imageUrl = result.secure_url;
+const imageUrl = result.secure_url;
+
 
             if (!imageUrl) {
                 throw new Error('Cloudinary URL missing');
