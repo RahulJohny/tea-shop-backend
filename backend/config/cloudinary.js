@@ -1,28 +1,24 @@
-const cloudinary = require('cloudinary').v2;
+const path = require('path');
 
 require('dotenv').config({
-    path: require('path').join(__dirname, '../.env')
+    path: path.join(__dirname, '../.env')
 });
 
-const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
-const apiKey = process.env.CLOUDINARY_API_KEY;
-const apiSecret = process.env.CLOUDINARY_API_SECRET;
-
-if (!cloudName || !apiKey || !apiSecret) {
-    throw new Error('Cloudinary credentials are missing');
-}
+const cloudinary = require('cloudinary').v2;
 
 cloudinary.config({
-    cloud_name: cloudName,
-    api_key: apiKey,
-    api_secret: apiSecret,
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
     secure: true
 });
 
-console.log('Cloudinary SDK Configuration:', {
-    cloudName: !!cloudinary.config().cloud_name,
-    apiKey: !!cloudinary.config().api_key,
-    apiSecret: !!cloudinary.config().api_secret
-});
+console.log('===== CLOUDINARY CONFIG V2 =====');
+
+console.log('Cloud Name:', !!cloudinary.config().cloud_name);
+console.log('API Key:', !!cloudinary.config().api_key);
+console.log('API Secret:', !!cloudinary.config().api_secret);
+
+console.log('================================');
 
 module.exports = cloudinary;
