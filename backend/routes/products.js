@@ -95,29 +95,8 @@ router.put(
 );
 
 router.get('/admin', auth, async (req, res) => {
-
-    try {
-
-        const [products] = await db.query(`
-            SELECT p.*, c.name AS category_name
-            FROM products p
-            LEFT JOIN categories c
-            ON p.category_id = c.id
-            ORDER BY p.id ASC
-        `);
-
-        res.json(products);
-
-    } catch (error) {
-
-        console.error(error);
-
-        res.status(500).json({
-            message: 'Unable to fetch products'
-        });
-
-    }
-
+    const [rows] = await db.query('SELECT * FROM products');
+    res.json(rows);
 });
 router.put('/:id/name', auth, async (req, res) => {
 
@@ -240,30 +219,26 @@ router.put('/:id/status', auth, async (req, res) => {
 });
 
 router.get('/', async (req, res) => {
-
     try {
-
         const [products] = await db.query(`
             SELECT p.*, c.name AS category_name
             FROM products p
-            LEFT JOIN categories c
-            ON p.category_id = c.id
+            INNER JOIN categories c
+                ON p.category_id = c.id
             WHERE p.is_available = 1
+                AND c.is_active = 1
             ORDER BY p.id ASC
         `);
 
         res.json(products);
 
     } catch (error) {
-
-        console.error(error);
+        console.error('Product Error:', error.code, error.message);
 
         res.status(500).json({
             message: 'Unable to fetch products'
         });
-
     }
-
 });
 
 function valid(b) { return Number.isInteger(Number(b.category_id)) && Number(b.category_id) > 0 && typeof b.name === 'string' && b.name.trim().length > 0 && b.price != null && Number.isFinite(Number(b.price)) && Number(b.price) >= 0; }

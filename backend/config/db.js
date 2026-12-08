@@ -31,34 +31,58 @@
 
 const mysql = require('mysql2/promise');
 
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT || 3306),
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+const host = process.env.DB_HOST?.trim();
+const port = Number(process.env.DB_PORT || 3306);
+const user = process.env.DB_USER;
+const password = process.env.DB_PASSWORD;
+const database = process.env.DB_NAME?.trim();
+const ca = process.env.DB_CA?.replace(/\\n/g, '\n').trim();
 
-    ssl: process.env.DB_CA ? {
-        ca: process.env.DB_CA.replace(/\\n/g, '\n'),
-        rejectUnauthorized: true
-    } : undefined,
+console.log('========== DATABASE CONFIG ==========');
+console.log('DB HOST:', host);
+console.log('DB PORT:', port);
+console.log('DB USER:', user);
+console.log('DB NAME:', database);
+console.log('SSL Certificate:', ca ? 'Available' : 'Missing');
+console.log('=====================================');
+
+const pool = mysql.createPool({
+    host,
+    port,
+    user,
+    password,
+    database,
+
+   ssl: {
+    ca: process.env.DB_CA.replace(/\\n/g, '\n').trim(),
+    rejectUnauthorized: true
+},
 
     waitForConnections: true,
     connectionLimit: 5,
-    queueLimit: 0
+    queueLimit: 0,
+
+    connectTimeout: 20000
 });
 
-// Test database connection
-pool.query('SELECT DATABASE() AS db')
-    .then(([rows]) => {
-        console.log('Database connected:', rows[0].db);
-    })
-    .catch(error => {
-        console.error(
-            'Database connection failed:',
-            error.code,
-            error.message
+async function testConnection() {
+    try {
+        const [rows] = await pool.query(
+            'SELECT DATABASE() AS db'
         );
-    });
+
+        console.log('Database connected:', rows[0].db);
+
+        const [tables] = await pool.query('SHOW TABLES');
+
+        console.log('Available tables:', tables);
+
+    } catch (error) {
+        console.error('Database Error Code:', error.code);
+        console.error('Database Error Message:', error.message);
+    }
+}
+
+testConnection();
 
 module.exports = pool;
