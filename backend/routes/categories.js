@@ -10,14 +10,14 @@ router.get('/', async (req, res) => {
         const [rows] = await db.query(`
             SELECT id, name, is_active
             FROM categories
-            WHERE is_active = TRUE
+            WHERE is_active = 1
             ORDER BY id ASC
         `);
 
         res.json(rows);
 
     } catch (error) {
-        console.error(error);
+        console.error('Category Error:', error.message);
 
         res.status(500).json({
             message: 'Failed to fetch categories'
