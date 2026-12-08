@@ -49,21 +49,25 @@ router.put(
         try {
             const productId = req.params.id;
 
-            if (!req.file) {
+            if (!req.file || !req.file.buffer) {
                 return res.status(400).json({
                     message: 'Please select an image'
                 });
             }
 
-            // Upload to Cloudinary
-            const result = await uploadImage(
-                req.file.buffer,
-                'tea-shop/products'
-            );
+            console.log('Uploading product:', productId);
+            console.log('Image size:', req.file.size);
+
+            const result = await uploadImage(req.file.buffer);
+
+            if (!result?.secure_url) {
+                throw new Error('Cloudinary image URL missing');
+            }
 
             const imageUrl = result.secure_url;
 
-            // Update database
+            console.log('Cloudinary Image URL:', imageUrl);
+
             const [updateResult] = await db.query(
                 `UPDATE products
                  SET image_url = ?
@@ -77,21 +81,16 @@ router.put(
                 });
             }
 
-            res.json({
+            return res.json({
                 message: 'Image uploaded successfully',
                 product_id: productId,
                 image_url: imageUrl
             });
 
         } catch (error) {
+            console.error('Image Upload Error:', error);
 
-            console.error('Cloudinary Upload Error:', {
-                message: error.message,
-                code: error.http_code || error.code,
-                name: error.name
-            });
-
-            res.status(500).json({
+            return res.status(500).json({
                 message: 'Image upload failed'
             });
         }
