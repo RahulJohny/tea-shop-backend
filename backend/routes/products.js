@@ -40,13 +40,13 @@ router.get('/category/:categoryId', async (req, res) => {
     }
 });
 
-
 router.put(
     '/:id/image',
     auth,
     upload.single('image'),
     async (req, res) => {
         try {
+
             const productId = req.params.id;
 
             if (!req.file || !req.file.buffer) {
@@ -55,18 +55,9 @@ router.put(
                 });
             }
 
-            console.log('Uploading product:', productId);
-            console.log('Image size:', req.file.size);
-
             const result = await uploadImage(req.file.buffer);
 
-            if (!result?.secure_url) {
-                throw new Error('Cloudinary image URL missing');
-            }
-
             const imageUrl = result.secure_url;
-
-            console.log('Cloudinary Image URL:', imageUrl);
 
             const [updateResult] = await db.query(
                 `UPDATE products
@@ -88,6 +79,7 @@ router.put(
             });
 
         } catch (error) {
+
             console.error('Image Upload Error:', error);
 
             return res.status(500).json({
