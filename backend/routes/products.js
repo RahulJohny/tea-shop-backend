@@ -2,6 +2,8 @@ const router = require('express').Router();
 const db = require('../config/db');
 const auth = require('../middleware/auth');
 const upload = require('../middleware/upload');
+const uploadImage = require('../utils/uploadimage');
+// const upload = require('../utils/uploadimage');
 const fs = require('fs');
 // router.get('/', async (req, res) => { const [rows] = await db.query('SELECT p.*,c.name AS category_name FROM products p JOIN categories c ON c.id=p.category_id WHERE p.is_available=1 AND c.is_active=1'); res.json(rows); });
 router.get('/admin', auth, async (req, res) => { const [rows] = await db.query('SELECT * FROM products'); res.json(rows); });
@@ -41,11 +43,10 @@ router.get('/category/:categoryId', async (req, res) => {
 
 router.put(
     '/:id/image',
+    auth,
     upload.single('image'),
     async (req, res) => {
-
         try {
-
             const productId = req.params.id;
 
             if (!req.file) {
@@ -54,46 +55,46 @@ router.put(
                 });
             }
 
-            const imageUrl =
-                `/uploads/${req.file.filename}`;
+            const [products] = await db.query(
+                'SELECT id FROM products WHERE id = ?',
+                [productId]
+            );
 
-            const [result] = await db.query(
+            if (!products.length) {
+                return res.status(404).json({
+                    message: 'Product not found'
+                });
+            }
+
+            const result = await uploadImage(
+                req.file.buffer,
+                'tea-shop/products'
+            );
+
+            const imageUrl = result.secure_url;
+
+            await db.query(
                 `UPDATE products
                  SET image_url = ?
                  WHERE id = ?`,
                 [imageUrl, productId]
             );
 
-            if (result.affectedRows === 0) {
-
-                fs.unlink(req.file.path, () => {});
-
-                return res.status(404).json({
-                    message: 'Product not found'
-                });
-            }
-
-            return res.json({
+            res.json({
                 message: 'Image uploaded successfully',
-                product_id: productId,
+                product_id: Number(productId),
                 image_url: imageUrl
             });
 
         } catch (error) {
+            console.error('Image Upload Error:', error);
 
-            if (req.file) {
-                fs.unlink(req.file.path, () => {});
-            }
-
-            console.error(error);
-
-            return res.status(500).json({
+            res.status(500).json({
                 message: 'Image upload failed'
             });
         }
     }
 );
-
 router.get('/admin', auth, async (req, res) => {
     const [rows] = await db.query('SELECT * FROM products');
     res.json(rows);

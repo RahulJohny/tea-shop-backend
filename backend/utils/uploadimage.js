@@ -5,15 +5,15 @@ const uploadImage = (buffer, folder) => {
 
         const stream = cloudinary.uploader.upload_stream(
             {
-                folder: folder,
+                folder,
                 resource_type: 'image'
             },
             (error, result) => {
                 if (error) {
-                    return reject(error);
+                    reject(error);
+                } else {
+                    resolve(result);
                 }
-
-                resolve(result);
             }
         );
 
