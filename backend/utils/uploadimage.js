@@ -1,45 +1,25 @@
-const cloudinary = require('../config/cloudinary');
+const multer = require('multer');
 
-const uploadImage = (buffer) => {
+const upload = multer({
+    storage: multer.memoryStorage(),
 
-    return new Promise((resolve, reject) => {
+    limits: {
+        fileSize: 5 * 1024 * 1024
+    },
 
-        const config = cloudinary.config();
+    fileFilter: (req, file, cb) => {
+        const allowedTypes = [
+            'image/jpeg',
+            'image/png',
+            'image/webp'
+        ];
 
-        console.log('Cloudinary Upload Config:', {
-            cloudName: !!config.cloud_name,
-            apiKey: !!config.api_key,
-            apiSecret: !!config.api_secret
-        });
-
-        if (!config.cloud_name ||
-            !config.api_key ||
-            !config.api_secret) {
-
-            return reject(
-                new Error('Cloudinary configuration missing')
-            );
+        if (allowedTypes.includes(file.mimetype)) {
+            cb(null, true);
+        } else {
+            cb(new Error('Invalid image format'));
         }
+    }
+});
 
-        const stream = cloudinary.uploader.upload_stream(
-            {
-                folder: 'tea-shop/products',
-                resource_type: 'image'
-            },
-            (error, result) => {
-
-                if (error) {
-                    return reject(error);
-                }
-
-                resolve(result);
-            }
-        );
-
-        stream.on('error', reject);
-
-        stream.end(buffer);
-    });
-};
-
-module.exports = uploadImage;
+module.exports = upload;
