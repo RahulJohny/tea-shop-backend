@@ -57,8 +57,8 @@ router.put(
 
             // Upload to Cloudinary
          const result = await uploadImage(req.file.buffer);
-// const imageUrl = result.secure_url;
-const imageUrl = `/uploads/${req.file.filename}`;
+const imageUrl = result.secure_url;
+// const imageUrl = `/uploads/${req.file.filename}`;
 
 console.log('Cloudinary Image URL:', imageUrl);
 
