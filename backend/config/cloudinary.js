@@ -1,55 +1,26 @@
-const cloudinary = require('../config/cloudinary');
+const path = require('path');
 
-const uploadImage = (buffer) => {
+require('dotenv').config({
+    path: path.join(__dirname, '../.env')
+});
 
-    return new Promise((resolve, reject) => {
+const cloudinary = require('cloudinary').v2;
 
-        const config = cloudinary.config();
+cloudinary.config({
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+    secure: true
+});
 
-        console.log('===== IMAGE UPLOAD DEBUG =====');
+console.log('===== CLOUDINARY CONFIG =====');
 
-        console.log('Cloud Name:', config.cloud_name);
-        console.log('API Key:', !!config.api_key);
-        console.log('API Secret:', !!config.api_secret);
-        console.log('Buffer Available:', Buffer.isBuffer(buffer));
-        console.log('Buffer Size:', buffer?.length);
+console.log('Cloud Name:', !!cloudinary.config().cloud_name);
+console.log('API Key:', !!cloudinary.config().api_key);
+console.log('API Secret:', !!cloudinary.config().api_secret);
+console.log('Uploader:', typeof cloudinary.uploader);
+console.log('Upload Stream:', typeof cloudinary.uploader?.upload_stream);
 
-        if (!config.cloud_name ||
-            !config.api_key ||
-            !config.api_secret) {
+console.log('=============================');
 
-            return reject(
-                new Error('Cloudinary credentials missing')
-            );
-        }
-
-        if (!Buffer.isBuffer(buffer)) {
-            return reject(
-                new Error('Invalid image buffer')
-            );
-        }
-
-        const stream = cloudinary.uploader.upload_stream(
-            {
-                folder: 'tea-shop/products',
-                resource_type: 'image'
-            },
-            (error, result) => {
-
-                if (error) {
-                    console.error('Cloudinary Error:', error.message);
-                    return reject(error);
-                }
-
-                console.log('Upload Success:', result.secure_url);
-
-                resolve(result);
-            }
-        );
-
-        stream.on('error', reject);
-        stream.end(buffer);
-    });
-};
-
-module.exports = uploadImage;
+module.exports = cloudinary;

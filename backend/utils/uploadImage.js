@@ -4,6 +4,21 @@ const uploadImage = (buffer, folder = 'tea-shop/products') => {
 
     return new Promise((resolve, reject) => {
 
+        if (!Buffer.isBuffer(buffer)) {
+            return reject(new Error('Invalid image buffer'));
+        }
+
+        const config = cloudinary.config();
+
+        if (!config.cloud_name ||
+            !config.api_key ||
+            !config.api_secret) {
+
+            return reject(
+                new Error('Cloudinary credentials missing')
+            );
+        }
+
         const stream = cloudinary.uploader.upload_stream(
             {
                 folder: folder,

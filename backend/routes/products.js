@@ -1,10 +1,11 @@
 const router = require('express').Router();
 const db = require('../config/db');
 const auth = require('../middleware/auth');
-// const fs = require('fs');
-// const uploadImage = require('../utils/uploadImage');
+const upload = require('../middleware/upload');
 const uploadImage = require('../utils/uploadImage');
-const upload = require('../middleware/upload'); // REMOVE
+
+console.log('Multer Type:', typeof upload.single);
+console.log('Upload Image Type:', typeof uploadImage);
 
 
 console.log('Multer single type:', typeof upload.single);
